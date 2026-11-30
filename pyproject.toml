@@ -1,0 +1,51 @@
+[build-system]
+# The CUDA extension is compiled against the PyTorch already installed in your
+# environment, so install with:  pip install --no-build-isolation .
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ompingpu"
+dynamic = ["version"]
+description = "Batch Orthogonal Matching Pursuit (OMP) on GPU with PyTorch and custom CUDA kernels"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Juan Manuel Perero" }]
+keywords = ["omp", "orthogonal matching pursuit", "sparse coding", "gpu", "cuda", "pytorch"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: C++",
+    "Environment :: GPU :: NVIDIA CUDA",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["torch>=1.12"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "scikit-learn>=1.0"]
+benchmark = ["jupyter", "matplotlib", "pandas"]
+dev = ["ompingpu[test,benchmark]", "build", "black", "flake8", "isort"]
+
+[project.urls]
+Homepage = "https://github.com/JuanPerero/Orthogonal-Matching-Pursuit-in-GPU-pytorch-"
+Repository = "https://github.com/JuanPerero/Orthogonal-Matching-Pursuit-in-GPU-pytorch-"
+Issues = "https://github.com/JuanPerero/Orthogonal-Matching-Pursuit-in-GPU-pytorch-/issues"
+Changelog = "https://github.com/JuanPerero/Orthogonal-Matching-Pursuit-in-GPU-pytorch-/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+packages = ["ompingpu", "ompingpu.cuda"]
+zip-safe = false
+
+[tool.setuptools.dynamic]
+version = { attr = "ompingpu.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["cuda: requires an NVIDIA GPU and the compiled CUDA extension"]

@@ -1,10 +1,26 @@
-OMPinGPU/build/
-OMPinGPU/build/**
-OMPinGPU/ompingpu.egg-info
-DebucCUDACODE/*
-**/__pycache__/*
-Benchmarks/*
-TestComparativos/*
-OMPinGPU/ompingpu/cuda/.*
-*.o
+# Build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
 *.so
+*.o
+*.egg
+ompingpu/cuda/.*
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local experiments (not versioned)
+DebucCUDACODE/
+Benchmarks/
+TestComparativos/

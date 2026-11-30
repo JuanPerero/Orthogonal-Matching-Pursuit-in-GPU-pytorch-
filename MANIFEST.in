@@ -1,0 +1,5 @@
+include README.md README.es.md CHANGELOG.md LICENSE
+recursive-include ompingpu/cuda *.cpp *.cu *.h
+recursive-include tests *.py
+prune benchmarks
+prune legacy
