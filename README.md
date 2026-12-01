@@ -59,8 +59,10 @@ it, pip would build inside a temporary environment with a different (or no) PyTo
 ```bash
 # 1. Install PyTorch with CUDA (pick the command for your setup at https://pytorch.org)
 
-# 2. Up-to-date build tools (ninja makes compilation much faster)
-pip install -U pip "setuptools>=77" wheel ninja
+# 2. Build tools (ninja makes compilation much faster)
+pip install -U pip wheel ninja
+#    Only if your PyTorch is older than 2.2 (e.g. 2.0.x / 2.1.x):
+#    pip install "setuptools>=71,<82"
 
 # 3a. Install directly from GitHub
 pip install --no-build-isolation "git+https://github.com/JuanPerero/Orthogonal-Matching-Pursuit-in-GPU-pytorch-.git"
@@ -99,7 +101,9 @@ Example: `TORCH_CUDA_ARCH_LIST="8.6" pip install --no-build-isolation .`
 
 | Message | Cause / solution |
 |---|---|
-| `PyTorch is required to build the CUDA extension` | `--no-build-isolation` is missing, or PyTorch is not installed in the active environment. |
+| `PyTorch is required to build the CUDA extension` | `--no-build-isolation` is missing, or PyTorch is not installed for the Python shown in the message (e.g. another conda env). Check with `python -c "import torch"` and install with `python -m pip ...` so pip and Python match. |
+| `torch.utils.cpp_extension could not be imported (... pkg_resources ...)` | PyTorch < 2.2 needs `pkg_resources`, which setuptools 70.x and ≥ 82 do not provide. Run `python -m pip install "setuptools>=71,<82"`. |
+| `... is a CPU-only build and cannot compile CUDA extensions` | Install a CUDA build of PyTorch (`--index-url https://download.pytorch.org/whl/cu130`, `cu126`, ...). |
 | `CUDA toolkit not found (nvcc)` | Install a CUDA toolkit matching `torch.version.cuda` and/or set `CUDA_HOME`. |
 | `The detected CUDA version ... mismatches the version that was used to compile PyTorch` | `nvcc` and PyTorch use different major CUDA versions; align them. |
 | `no kernel image is available for execution on the device` | The extension was built for another GPU architecture. Reinstall with the right `TORCH_CUDA_ARCH_LIST` and `--force-reinstall --no-cache-dir`. |

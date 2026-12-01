@@ -18,6 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `--use_fast_math` is now opt-in (`OMPINGPU_FAST_MATH=1`) to keep full precision by default.
 - Removed unused build flags (`-fopenmp`, `gomp`, forced `CC`/`CXX`) and the unused `numpy`
   dependency. Python ≥ 3.9 is required.
+- Builds with setuptools ≥ 61. `setup.py` reports which Python is building, the real import
+  error, CPU-only PyTorch builds, and the PyTorch < 2.2 / setuptools (`pkg_resources`)
+  incompatibility, with the command to fix each case.
 - Importing the package no longer prints messages; a missing extension emits a
   `RuntimeWarning` and the OMP functions raise a `RuntimeError` explaining how to fix it
   (previously the warning announced a non-existent pure-PyTorch fallback).

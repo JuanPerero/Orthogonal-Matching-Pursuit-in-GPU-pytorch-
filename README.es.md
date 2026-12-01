@@ -59,8 +59,10 @@ un entorno temporal con otro PyTorch (o sin PyTorch).
 ```bash
 # 1. Instalar PyTorch con CUDA (elegir el comando para tu sistema en https://pytorch.org)
 
-# 2. Herramientas de compilación actualizadas (ninja acelera mucho la compilación)
-pip install -U pip "setuptools>=77" wheel ninja
+# 2. Herramientas de compilación (ninja acelera mucho la compilación)
+pip install -U pip wheel ninja
+#    Solo si tu PyTorch es anterior a 2.2 (p. ej. 2.0.x / 2.1.x):
+#    pip install "setuptools>=71,<82"
 
 # 3a. Instalar directamente desde GitHub
 pip install --no-build-isolation "git+https://github.com/JuanPerero/Orthogonal-Matching-Pursuit-in-GPU-pytorch-.git"
@@ -99,7 +101,9 @@ Ejemplo: `TORCH_CUDA_ARCH_LIST="8.6" pip install --no-build-isolation .`
 
 | Mensaje | Causa / solución |
 |---|---|
-| `PyTorch is required to build the CUDA extension` | Falta `--no-build-isolation`, o PyTorch no está instalado en el entorno activo. |
+| `PyTorch is required to build the CUDA extension` | Falta `--no-build-isolation`, o PyTorch no está instalado para el Python que muestra el mensaje (p. ej. otro entorno de conda). Verificar con `python -c "import torch"` e instalar con `python -m pip ...` para que pip y Python coincidan. |
+| `torch.utils.cpp_extension could not be imported (... pkg_resources ...)` | PyTorch < 2.2 necesita `pkg_resources`, que setuptools 70.x y ≥ 82 no incluyen. Ejecutar `python -m pip install "setuptools>=71,<82"`. |
+| `... is a CPU-only build and cannot compile CUDA extensions` | Instalar una versión de PyTorch con CUDA (`--index-url https://download.pytorch.org/whl/cu130`, `cu126`, ...). |
 | `CUDA toolkit not found (nvcc)` | Instalar un CUDA Toolkit que coincida con `torch.version.cuda` y/o definir `CUDA_HOME`. |
 | `The detected CUDA version ... mismatches the version that was used to compile PyTorch` | `nvcc` y PyTorch usan versiones mayores de CUDA distintas; hay que igualarlas. |
 | `no kernel image is available for execution on the device` | La extensión se compiló para otra arquitectura de GPU. Reinstalar con el `TORCH_CUDA_ARCH_LIST` correcto y `--force-reinstall --no-cache-dir`. |

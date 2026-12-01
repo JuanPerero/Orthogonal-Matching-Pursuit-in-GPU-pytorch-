@@ -36,20 +36,44 @@ def get_extensions():
         return [], {}
 
     try:
+        import torch
         from torch.utils.cpp_extension import CUDA_HOME, BuildExtension, CUDAExtension
-    except ImportError:
+    except ImportError as err:
+        if "pkg_resources" in str(err):
+            # PyTorch < 2.2 hace `from pkg_resources import packaging`, que falla con
+            # setuptools 70.x y con setuptools >= 82 (pkg_resources fue eliminado).
+            sys.exit(
+                "ompingpu: PyTorch is installed but torch.utils.cpp_extension could not be "
+                f"imported ({err}).\n"
+                "Your PyTorch version (< 2.2) needs an older setuptools. Run:\n"
+                '    python -m pip install "setuptools>=71,<82"\n'
+                "and then install ompingpu again with --no-build-isolation."
+            )
         sys.exit(
-            "ompingpu: PyTorch is required to build the CUDA extension.\n"
-            "Install PyTorch with CUDA support first (https://pytorch.org) and then run:\n"
-            "    pip install --no-build-isolation .\n"
+            "ompingpu: PyTorch is required to build the CUDA extension, but it could not be "
+            f"imported by the Python running the build:\n    {sys.executable}\n"
+            f"    ImportError: {err}\n"
+            "Install PyTorch with CUDA support in that environment first (https://pytorch.org), "
+            "e.g. `python -m pip install torch --index-url https://download.pytorch.org/whl/cu130`, "
+            "and then run:\n"
+            "    python -m pip install --no-build-isolation .\n"
             "(--no-build-isolation makes pip use the PyTorch already installed in your "
             "environment instead of a temporary, possibly incompatible copy.)"
         )
 
+    if torch.version.cuda is None:
+        sys.exit(
+            f"ompingpu: the installed PyTorch ({torch.__version__}, {sys.executable}) is a "
+            "CPU-only build and cannot compile CUDA extensions. Install a CUDA build whose "
+            "major CUDA version matches your nvcc, e.g.\n"
+            "    python -m pip install torch --index-url https://download.pytorch.org/whl/cu130"
+        )
+
     if CUDA_HOME is None:
         sys.exit(
-            "ompingpu: CUDA toolkit not found (nvcc). Install a CUDA toolkit matching "
-            "your PyTorch build (torch.version.cuda) and/or set CUDA_HOME.\n"
+            "ompingpu: CUDA toolkit not found (nvcc). Install a CUDA toolkit whose major "
+            f"version matches your PyTorch build (torch.version.cuda = {torch.version.cuda}) "
+            "and/or set CUDA_HOME.\n"
             "To install without the CUDA extension set OMPINGPU_SKIP_CUDA_BUILD=1."
         )
 
